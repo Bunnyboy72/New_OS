@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""AEGIS HUD: full-screen desktop layer (GTK3 + WebKit2) backed by aegis-hudd."""
+import os, secrets, socket, subprocess, sys, time
+
+os.environ.setdefault("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("WebKit2", "4.1")
+from gi.repository import Gtk, WebKit2
+
+PORT = int(os.environ.get("AEGIS_PORT", "7777"))
+token = secrets.token_hex(24)
+daemon = subprocess.Popen(["/usr/local/bin/aegis-hudd"],
+                          env=dict(os.environ, AEGIS_TOKEN=token, AEGIS_PORT=str(PORT)))
+
+
+def wait_port():
+    for _ in range(50):
+        try:
+            socket.create_connection(("127.0.0.1", PORT), 0.2).close()
+            return True
+        except OSError:
+            time.sleep(0.1)
+    return False
+
+
+if not wait_port():
+    daemon.terminate()
+    sys.exit("aegis-hudd did not start")
+
+ucm = WebKit2.UserContentManager()
+ucm.add_script(WebKit2.UserScript.new(
+    f"window.AEGIS_TOKEN='{token}';", WebKit2.UserContentInjectedFrames.ALL_FRAMES,
+    WebKit2.UserScriptInjectionTime.START, None, None))
+view = WebKit2.WebView.new_with_user_content_manager(ucm)
+view.connect("context-menu", lambda *a: True)
+view.load_uri(f"http://127.0.0.1:{PORT}/")
+
+win = Gtk.Window(title="AEGIS HUD")
+win.set_decorated(False)
+win.set_skip_taskbar_hint(True)
+win.set_skip_pager_hint(True)
+win.set_keep_below(True)
+win.maximize()
+win.add(view)
+win.connect("destroy", lambda *_: (daemon.terminate(), Gtk.main_quit()))
+win.show_all()
+Gtk.main()

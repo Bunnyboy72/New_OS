@@ -1,0 +1,1 @@
+%sudo ALL=(root) NOPASSWD: /usr/local/bin/aegis-lockdown on, /usr/local/bin/aegis-lockdown off, /usr/local/bin/aegis-firewall

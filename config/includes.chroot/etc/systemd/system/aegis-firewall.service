@@ -1,0 +1,12 @@
+[Unit]
+Description=AEGIS base firewall
+Wants=network-pre.target
+Before=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/aegis-firewall
+
+[Install]
+WantedBy=multi-user.target

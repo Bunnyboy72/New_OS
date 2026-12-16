@@ -1,0 +1,40 @@
+name: Build AEGIS ISO
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache
+          df -h /
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso debian-archive-keyring mtools dosfstools grub-pc-bin grub-efi-amd64-bin syslinux syslinux-common isolinux
+      - name: Normalize line endings and permissions
+        run: |
+          grep -rIl $'\r' --exclude-dir=.git . | xargs -r sed -i 's/\r$//'
+          chmod +x build.sh tests/static-check.sh
+          chmod +x config/hooks/normal/*.hook.chroot config/includes.chroot/usr/local/bin/*
+      - name: Static checks
+        run: bash tests/static-check.sh
+      - name: Build ISO
+        run: sudo ./build.sh
+      - name: Checksums
+        run: sha256sum *.iso > SHA256SUMS
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: AEGIS build ${{ github.run_number }}
+          files: |
+            *.iso
+            SHA256SUMS

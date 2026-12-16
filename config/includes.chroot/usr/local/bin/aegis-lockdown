@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# lockdown on: cut all network traffic except loopback. lockdown off: restore the base firewall.
+set -euo pipefail
+case "${1:-}" in
+  on)
+    mkdir -p /run/aegis
+    nft -f - <<'RULES'
+flush ruleset
+table inet aegis {
+  chain input { type filter hook input priority 0; policy drop; iif lo accept }
+  chain forward { type filter hook forward priority 0; policy drop; }
+  chain output { type filter hook output priority 0; policy drop; oif lo accept }
+}
+RULES
+    touch /run/aegis/lockdown ;;
+  off) /usr/local/bin/aegis-firewall ;;
+  *) echo "usage: aegis-lockdown on|off" >&2; exit 2 ;;
+esac

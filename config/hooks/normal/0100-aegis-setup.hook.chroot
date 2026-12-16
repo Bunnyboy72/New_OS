@@ -1,0 +1,7 @@
+#!/bin/bash
+set -e
+chmod 0440 /etc/sudoers.d/aegis
+chmod 0755 /usr/local/bin/aegis-*
+systemctl enable aegis-firewall.service
+systemctl disable tor.service tor@default.service || true
+systemctl set-default graphical.target

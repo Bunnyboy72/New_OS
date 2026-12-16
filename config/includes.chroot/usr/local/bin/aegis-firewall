@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Base firewall: drop all inbound except loopback, established, ICMP and DHCP replies.
+set -euo pipefail
+mkdir -p /run/aegis
+chmod 755 /run/aegis
+nft -f - <<'RULES'
+flush ruleset
+table inet aegis {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    iif lo accept
+    ct state established,related accept
+    ct state invalid drop
+    meta l4proto { icmp, ipv6-icmp } accept
+    udp sport 67 udp dport 68 accept
+    udp sport 547 udp dport 546 accept
+  }
+  chain forward { type filter hook forward priority 0; policy drop; }
+  chain output { type filter hook output priority 0; policy accept; }
+}
+RULES
+rm -f /run/aegis/lockdown
+touch /run/aegis/firewall

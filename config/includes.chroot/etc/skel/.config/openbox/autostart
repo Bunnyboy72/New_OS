@@ -1,0 +1,3 @@
+picom --config "$HOME/.config/picom/picom.conf" -b &
+nm-applet &
+aegis-hud &
