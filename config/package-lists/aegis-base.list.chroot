@@ -5,7 +5,8 @@ lightdm-gtk-greeter
 openbox
 picom
 dbus-x11
-policykit-1
+polkitd
+pkexec
 sudo
 python3
 python3-gi

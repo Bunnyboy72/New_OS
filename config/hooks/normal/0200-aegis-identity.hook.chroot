@@ -1,0 +1,19 @@
+#!/bin/bash
+# AEGIS identity: what the system reports about itself (os-release, login banners).
+set -e
+# Divert Debian's file so base-files upgrades never overwrite ours.
+dpkg-divert --local --rename --divert /usr/lib/os-release.debian --add /usr/lib/os-release
+cat > /usr/lib/os-release <<'OSR'
+PRETTY_NAME="AEGIS Tactical OS 5.0"
+NAME="AEGIS Tactical OS"
+VERSION_ID="5.0"
+VERSION="5.0 (Sentinel)"
+VERSION_CODENAME=sentinel
+ID=aegis
+ID_LIKE=debian
+HOME_URL="https://github.com/Bunnyboy72/New_OS"
+BUG_REPORT_URL="https://github.com/Bunnyboy72/New_OS/issues"
+OSR
+printf 'AEGIS Tactical OS 5.0 \\n \\l\n\n' > /etc/issue
+printf 'AEGIS Tactical OS 5.0\n' > /etc/issue.net
+printf '\nAEGIS Tactical OS 5.0  |  Secure. Private. Powerful.\n\n' > /etc/motd
