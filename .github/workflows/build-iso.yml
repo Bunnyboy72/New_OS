@@ -15,10 +15,6 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache
           df -h /
-      - name: Install toolchain
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso debian-archive-keyring mtools dosfstools grub-pc-bin grub-efi-amd64-bin syslinux syslinux-common isolinux
       - name: Normalize line endings and permissions
         run: |
           grep -rIl $'\r' --exclude-dir=.git . | xargs -r sed -i 's/\r$//'
@@ -26,8 +22,13 @@ jobs:
           chmod +x config/hooks/normal/*.hook.chroot config/includes.chroot/usr/local/bin/*
       - name: Static checks
         run: bash tests/static-check.sh
-      - name: Build ISO
-        run: sudo ./build.sh
+      - name: Build ISO in a Debian 12 container
+        run: |
+          docker run --rm --privileged -v "$PWD":/work -w /work debian:bookworm bash -c '
+            set -e
+            apt-get update
+            apt-get install -y live-build debootstrap squashfs-tools xorriso debian-archive-keyring mtools dosfstools grub-pc-bin grub-efi-amd64-bin syslinux syslinux-common isolinux
+            ./build.sh'
       - name: Checksums
         run: sha256sum *.iso > SHA256SUMS
       - name: Publish release
