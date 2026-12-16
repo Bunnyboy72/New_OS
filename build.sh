@@ -7,7 +7,7 @@ lb config \
   --mode debian --distribution bookworm --architectures amd64 --linux-flavours amd64 \
   --archive-areas "main contrib non-free non-free-firmware" \
   --apt-indices false --binary-images iso-hybrid \
-  --debian-installer none \
+  --debian-installer false \
   --security false \
   --firmware-chroot false --firmware-binary false \
   --iso-application "AEGIS Tactical OS" --iso-volume "AEGIS_5" \
