@@ -9,6 +9,8 @@ lb config \
   --apt-indices false --binary-images iso-hybrid \
   --debian-installer none \
   --security false \
+  --firmware-chroot false --firmware-binary false \
+  --iso-application "AEGIS Tactical OS" --iso-volume "AEGIS_5" \
   --iso-application "AEGIS Tactical OS" --iso-volume "AEGIS_5" \
   --bootappend-live "boot=live components quiet splash username=aegis hostname=aegis" \
   --mirror-bootstrap "$MIRROR" --mirror-chroot "$MIRROR" --mirror-binary "$MIRROR"
